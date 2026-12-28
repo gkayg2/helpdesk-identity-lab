@@ -1,0 +1,12 @@
+# Never commit secrets, logs or VM files
+.env
+*.secret
+*.cred.xml
+*password*.txt
+logs/
+export/
+*.log
+.vagrant/
+*.vmdk
+*.vmem
+*.vmsn
