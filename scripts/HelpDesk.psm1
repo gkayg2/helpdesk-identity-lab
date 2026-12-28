@@ -6,7 +6,7 @@ function Get-LabUser {
   if ($Username -notmatch '^[A-Za-z0-9._-]+$') { throw "'$Username' is not a valid username." }
   $base = "OU=HelpDeskLab,$((Get-ADDomain).DistinguishedName)"
   $user = Get-ADUser -Filter "SamAccountName -eq '$Username'" -SearchBase $base -Properties `
-    LockedOut, Enabled, PasswordExpired, AccountExpirationDate, LastBadPasswordAttempt, badPwdCount, MemberOf, Department, DisplayName
+    LockedOut, AccountLockoutTime, Enabled, PasswordExpired, AccountExpirationDate, LastBadPasswordAttempt, badPwdCount, MemberOf, Department, DisplayName
   if (-not $user) { throw "No employee '$Username' in the help desk OU. Check the spelling." }
   $user
 }

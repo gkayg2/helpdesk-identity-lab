@@ -27,8 +27,16 @@ $user = Get-LabUser $Username
 $expired = $user.AccountExpirationDate -and $user.AccountExpirationDate -lt (Get-Date)
 
 # Event 4740 = "a user account was locked out". Property 0 is the user, 1 the computer.
-$lockout = Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4740 } -MaxEvents 200 -ErrorAction SilentlyContinue |
-  Where-Object { $_.Properties[0].Value -eq $user.SamAccountName } | Select-Object -First 1
+# The event can be written a moment after the lockout, so for a locked account keep looking
+# for up to 10 seconds, and ignore events left over from an earlier lockout.
+$since = if ($user.LockedOut -and $user.AccountLockoutTime) { $user.AccountLockoutTime.AddSeconds(-5) } else { [datetime]::MinValue }
+$giveUp = (Get-Date).AddSeconds(10)
+do {
+  $lockout = Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4740 } -MaxEvents 200 -ErrorAction SilentlyContinue |
+    Where-Object { $_.Properties[0].Value -eq $user.SamAccountName -and $_.TimeCreated -ge $since } | Select-Object -First 1
+  $keepLooking = $user.LockedOut -and -not $lockout -and (Get-Date) -lt $giveUp
+  if ($keepLooking) { Start-Sleep -Seconds 1 }
+} while ($keepLooking)
 
 [pscustomobject]@{
   User = "$($user.DisplayName) ($($user.SamAccountName))"; Department = $user.Department
