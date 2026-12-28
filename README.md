@@ -60,6 +60,12 @@ Then, in the dc01 session it opens:
 .\Offboard-User.ps1 tbecker -Ticket HD-004 -WhatIf
 ```
 
-## Tickets
+## Worked tickets
 
-[docs/ticket-guide.md](docs/ticket-guide.md) has seven scenarios: how to cause each problem, what to check, and how to confirm the fix. Worked tickets go in [`tickets/`](tickets/), using [the template](tickets/TEMPLATE.md).
+| Ticket | Problem | Cause |
+|---|---|---|
+| [HD-001](tickets/HD-001-account-locked.md) | Employee can't sign in | Account locked after repeated wrong passwords |
+| [HD-005](tickets/HD-005-shared-folder-access.md) | Employee can't open a department folder | Groups not updated after a department change |
+| [HD-007](tickets/HD-007-unauthorized-admin.md) | Security alert: new admin account | Unauthorized account added to Domain Admins |
+
+[docs/ticket-guide.md](docs/ticket-guide.md) has all seven practice scenarios: how to cause each problem, what to check, and how to confirm the fix. New tickets start from [the template](tickets/TEMPLATE.md).
